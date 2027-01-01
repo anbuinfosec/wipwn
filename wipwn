@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# WIPWN 4.0.0 launcher - Termux / Linux / macOS
+# author: Mohammad Alamin · Github: @anbuinfosec · tg @AnbuSoft
+set -u
+
+SRC="${BASH_SOURCE[0]}"
+while [ -L "$SRC" ]; do
+  DIR0="$(cd -P "$(dirname "$SRC")" && pwd)"
+  SRC="$(readlink "$SRC")"
+  case "$SRC" in
+    /*) ;;
+    *) SRC="$DIR0/$SRC" ;;
+  esac
+done
+DIR="$(cd -P "$(dirname "$SRC")" && pwd)"
+
+PY="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
+if [ -z "$PY" ]; then
+  echo "[!] python3 not found."
+  echo "    Termux : pkg install python"
+  echo "    Debian : sudo apt-get install -y python3"
+  echo "    macOS  : brew install python3"
+  exit 1
+fi
+
+exec "$PY" "$DIR/wipwn.py" "$@"
