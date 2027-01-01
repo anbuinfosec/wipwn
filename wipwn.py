@@ -4381,6 +4381,12 @@ class CrackTask:
 _G_TASKS: List[CrackTask] = []
 
 
+def _init_crack_worker(tasks: List[CrackTask]) -> None:
+    """Initialize worker-process task list for spawn-based multiprocessing."""
+    global _G_TASKS
+    _G_TASKS = tasks
+
+
 def _crack_worker(chunk: Sequence[str]) -> Dict[str, Any]:
     """Check one chunk of candidates against every task.
 
@@ -4583,7 +4589,8 @@ class CrackSession:
         ctx_method = "fork" if "fork" in _mp.get_all_start_methods() else "spawn"
         ctx = _mp.get_context(ctx_method)
         try:
-            pool = ctx.Pool(processes=workers)
+            pool = ctx.Pool(processes=workers, initializer=_init_crack_worker,
+                            initargs=(self.tasks,))
         except Exception as e:
             warn("multiprocessing unavailable (%s), running single process" % e)
             self._run_single(cand_iter, total, max_seconds, label)
